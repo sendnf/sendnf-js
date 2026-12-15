@@ -1,0 +1,47 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.sendnf/sendnf",
+  "title": "SendNF: nota fiscal eletrônica",
+  "description": "Emita NFS-e, NFC-e e NF-e brasileiras pela IA: CNPJ, código de serviço, pré-emissão e emissão.",
+  "version": "1.1.0",
+  "websiteUrl": "https://sendnf.com/mcp/",
+  "repository": {
+    "url": "https://github.com/sendnf/sendnf-js",
+    "source": "github",
+    "subfolder": "packages/mcp"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "@sendnf/mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SENDNF_API_KEY",
+          "description": "Chave de API do SendNF (nt_test_ para homologação, nt_live_ para notas reais). Crie em app.sendnf.com > Desenvolvedores.",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://api.sendnf.com/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer seguido da chave de API do SendNF (nt_test_... ou nt_live_...). Clientes com OAuth (Claude) fazem o login sem chave.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

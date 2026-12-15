@@ -1,0 +1,67 @@
+{
+  "name": "@sendnf/mcp",
+  "version": "0.1.0",
+  "description": "Servidor MCP do SendNF por stdio (npx): emita NFS-e, NFC-e e NF-e (nota fiscal eletrônica) pelo Claude, Cursor e outros agentes de IA.",
+  "mcpName": "io.github.sendnf/sendnf",
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "mcp-server",
+    "claude",
+    "cursor",
+    "nfse",
+    "nfs-e",
+    "nota fiscal",
+    "nota fiscal eletronica",
+    "nfe",
+    "nfce",
+    "emissor",
+    "sefaz",
+    "api",
+    "sdk",
+    "brasil",
+    "reforma tributaria",
+    "ibs",
+    "cbs",
+    "sendnf"
+  ],
+  "homepage": "https://github.com/sendnf/sendnf-js/tree/main/packages/mcp#readme",
+  "bugs": {
+    "url": "https://github.com/sendnf/sendnf-js/issues",
+    "email": "suporte@sendnf.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sendnf/sendnf-js.git",
+    "directory": "packages/mcp"
+  },
+  "license": "MIT",
+  "author": "SendNF (https://sendnf.com)",
+  "type": "module",
+  "bin": {
+    "sendnf-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "prepack": "bun scripts/build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@types/bun": "^1.4.3",
+    "typescript": "^6.0.2",
+    "zod": "^4.4.3"
+  }
+}

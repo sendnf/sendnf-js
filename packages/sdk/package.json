@@ -1,0 +1,77 @@
+{
+  "name": "@sendnf/sdk",
+  "version": "0.1.0",
+  "description": "SDK oficial da API do SendNF: emita NFS-e, NFC-e e NF-e (nota fiscal eletrônica) pelo seu ERP ou sistema, com pré-emissão, webhooks assinados e ambiente de teste.",
+  "keywords": [
+    "nfse",
+    "nfs-e",
+    "nota fiscal",
+    "nota fiscal eletronica",
+    "nota-fiscal",
+    "nfe",
+    "nf-e",
+    "nfce",
+    "nfc-e",
+    "emissor",
+    "emissor de nota fiscal",
+    "sefaz",
+    "api",
+    "sdk",
+    "brasil",
+    "reforma tributaria",
+    "ibs",
+    "cbs",
+    "sendnf"
+  ],
+  "homepage": "https://github.com/sendnf/sendnf-js/tree/main/packages/sdk#readme",
+  "bugs": {
+    "url": "https://github.com/sendnf/sendnf-js/issues",
+    "email": "suporte@sendnf.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sendnf/sendnf-js.git",
+    "directory": "packages/sdk"
+  },
+  "license": "MIT",
+  "author": "SendNF (https://sendnf.com)",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "prepack": "bun scripts/build.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.3",
+    "typescript": "^6.0.2"
+  }
+}

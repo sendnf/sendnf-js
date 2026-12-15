@@ -1,0 +1,70 @@
+# Publica o @sendnf/sdk no npm quando o espelho recebe a tag sdk-vX.Y.Z (empurrada pelo monorepo depois dos testes de lá).
+# Trusted publishing (OIDC): nenhum token guardado; provenance automática (repositório público).
+name: Publicar @sendnf/sdk
+
+on:
+  push:
+    tags: ["sdk-v*"]
+
+concurrency:
+  group: publicar-sdk
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  empacotar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Versão da tag = package.json
+        id: versao
+        working-directory: packages/sdk
+        run: |
+          TAG="${GITHUB_REF_NAME#sdk-v}"
+          PKG="$(node -p "require('./package.json').version")"
+          [ "$TAG" = "$PKG" ] || { echo "::error::tag sdk-v$TAG, mas package.json está em $PKG"; exit 1; }
+          echo "versao=$PKG" >> "$GITHUB_OUTPUT"
+      - name: Testar e empacotar
+        working-directory: packages/sdk
+        run: |
+          bun install
+          bunx tsc --noEmit -p .
+          bun test
+          npm pack --pack-destination "$RUNNER_TEMP/pacote"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote
+          path: ${{ runner.temp }}/pacote/*.tgz
+          retention-days: 7
+
+  # Só este job tem id-token: write, e só com actions fixadas em SHA.
+  publicar:
+    needs: empacotar
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 ou mais novo (trusted publishing)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pacote
+          path: pacote
+      - name: Publicar
+        run: npm publish pacote/sendnf-sdk-${{ needs.empacotar.outputs.versao }}.tgz --access public

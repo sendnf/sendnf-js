@@ -1,0 +1,98 @@
+# Publica o @sendnf/mcp no npm e o server.json no registro oficial de MCP quando o espelho recebe a tag mcp-vX.Y.Z
+# (empurrada pelo monorepo depois dos testes de lá). Sem token guardado: trusted publishing do npm e login OIDC do
+# registro de MCP (namespace io.github.sendnf). Este é o único lugar que publica io.github.sendnf/sendnf.
+name: Publicar @sendnf/mcp e o registro de MCP
+
+on:
+  push:
+    tags: ["mcp-v*"]
+
+concurrency:
+  group: publicar-mcp
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  empacotar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      versao: ${{ steps.versao.outputs.versao }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      # A versão do servidor no registro (server.json "version") é própria e só sobe; a do pacote npm é a da tag.
+      - name: Versão da tag = package.json = pacote do server.json
+        id: versao
+        working-directory: packages/mcp
+        run: |
+          TAG="${GITHUB_REF_NAME#mcp-v}"
+          PKG="$(node -p "require('./package.json').version")"
+          SRV="$(node -p "require('./server.json').packages[0].version")"
+          [ "$TAG" = "$PKG" ] && [ "$SRV" = "$PKG" ] || { echo "::error::tag mcp-v$TAG, package.json $PKG, server.json packages[0].version $SRV"; exit 1; }
+          echo "versao=$PKG" >> "$GITHUB_OUTPUT"
+      - name: Testar e empacotar
+        working-directory: packages/mcp
+        run: |
+          bun install
+          bunx tsc --noEmit -p .
+          bun test
+          npm pack --pack-destination "$RUNNER_TEMP/pacote"
+          cp server.json "$RUNNER_TEMP/pacote/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pacote
+          path: ${{ runner.temp }}/pacote/
+          retention-days: 7
+
+  # Só este job tem id-token: write, e só com actions fixadas em SHA.
+  publicar:
+    needs: empacotar
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.31  # suba de propósito, conferindo a assinatura (nunca releases/latest)
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.5.1 ou mais novo (trusted publishing)
+        run: npm install -g npm@^11.5.1 && npm --version
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pacote
+          path: pacote
+      - name: Publicar no npm
+        run: npm publish pacote/sendnf-mcp-${{ needs.empacotar.outputs.versao }}.tgz --access public
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Baixar e conferir o mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$archive" "$base/$archive"
+          curl -fsSL -o "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+      - name: Esperar a versão aparecer no npm
+        timeout-minutes: 10
+        env:
+          VERSAO: ${{ needs.empacotar.outputs.versao }}
+        run: until curl -fsS "https://registry.npmjs.org/@sendnf%2fmcp/$VERSAO" >/dev/null; do sleep 15; done
+      - name: Publicar no registro de MCP
+        working-directory: pacote
+        run: |
+          ../mcp-publisher login github-oidc
+          ../mcp-publisher publish
