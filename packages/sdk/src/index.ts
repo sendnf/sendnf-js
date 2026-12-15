@@ -259,6 +259,12 @@ export type Guide = Record<string, unknown> & { key: string; title: string; summ
 
 export type Problem = { code: string; message: string; field: string | null; blocking: boolean; guide: Guide | null };
 
+/**
+ * De onde veio um valor da conferência: `informado` (no pedido), `configuracao` (configuração salva da empresa), `lei`
+ * (fórmula da lei; `basis` cita a norma) ou `sugestao` (escolha do motor; `reference` é a fonte e `date` a data, AAAA-MM-DD).
+ */
+export type ValueOrigin = { source: "informado" | "configuracao" | "lei" | "sugestao"; basis?: string; reference?: string; date?: string };
+
 /** Conferência antes do envio (preview) e a que acompanha a nota emitida. */
 export type Assessment = {
   ok: boolean;
@@ -271,6 +277,8 @@ export type Assessment = {
   totals: { gross: number; discount: number; total: number };
   /** Valores dos tributos com os dados que a empresa informou (centavos), conferidos pela lei e pelas tabelas oficiais. */
   taxes: Record<string, unknown>;
+  /** Origem de cada valor; chave = caminho do campo nesta resposta (`totals.total`, `taxes.iss_rate_bp`...). Só metadado. */
+  origins: Record<string, ValueOrigin>;
   xml: string | null;
 };
 
