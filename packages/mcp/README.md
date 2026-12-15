@@ -95,7 +95,10 @@ Clientes que falam Streamable HTTP podem usar o servidor remoto direto: `https:/
 
 As ferramentas cobrem empresas e certificado, códigos de serviço, pré-emissão e emissão de NFS-e, NFC-e e NF-e,
 consulta, PDF e XML (links que abrem sem login), cancelamento, substituição, carta de correção, notas agendadas e a
-aprovação humana (quando ligada, a IA só monta o rascunho e uma pessoa aprova). Dados fictícios nos exemplos.
+aprovação humana. Ela vem **ligada por padrão** em toda chave e conexão nova: emitir, cancelar e corrigir viram um
+rascunho com prévia, e a nota só sai quando uma pessoa aprova (no painel, pelo link do aprovador ou com uma chave de
+aprovador). Para desligar, um administrador troca a chave para "Desligada" em Desenvolvedores ou desliga a empresa em
+Aprovações; a mudança fica registrada. Dados fictícios nos exemplos.
 
 ## Problemas comuns
 
