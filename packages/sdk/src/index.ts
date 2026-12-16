@@ -143,6 +143,8 @@ export type NfeItem = Line & {
   pis_cofins_base?: number | null;
   icms_dest_rate?: number | null;
   fcp_dest_rate?: number | null;
+  /** DIFAL: o estado de destino reduz a base deste bem? Obrigatório no CST 20 com DIFAL. */
+  icms_dest_reduction?: "none" | "used_machines_vehicles" | "used_engines_furniture_clothing" | null;
 };
 
 /** NF-e modelo 55: venda (ou entrada, devolução) para empresa ou pessoa. */
