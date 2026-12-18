@@ -1,5 +1,8 @@
 export type Mode = "test" | "live";
 
+/** Campo preenchido que não foi para a nota naquela forma de emissão. */
+export type FieldNotSent = { field: string; label: string; reason: string };
+
 export type DocumentStatus = "pending" | "processing" | "authorized" | "rejected" | "contingency" | "blocked" | "failed" | "cancel_requested" | "cancelled";
 
 export type Address = {
@@ -27,6 +30,26 @@ export type Taker = {
   no_nif_reason?: "1" | "2" | null;
   name: string;
   /** Se informado, o SendNF envia o PDF e o XML para este e-mail. */
+  email?: string | null;
+  phone?: string | null;
+  /** Inscrição municipal do tomador (só no Brasil, com CPF/CNPJ): de 1 a 15 letras ou números. */
+  municipal_registration?: string | null;
+  address?: Address | null;
+};
+
+/**
+ * Intermediário do serviço: quem intermediou a prestação entre a empresa e o tomador (grupo interm da NFS-e Nacional).
+ * Não pode ser a própria empresa nem o tomador. Onde a forma de emissão da empresa não o leva, a prévia avisa.
+ */
+export type Intermediary = {
+  /** CPF ou CNPJ (obrigatório no Brasil). Intermediário no exterior usa `nif`. */
+  document?: string | null;
+  nif?: string | null;
+  /** Intermediário no exterior sem NIF: 1 = dispensado do NIF, 2 = o país não exige. */
+  no_nif_reason?: "1" | "2" | null;
+  name: string;
+  /** Inscrição municipal (só no Brasil): de 1 a 15 letras ou números. */
+  municipal_registration?: string | null;
   email?: string | null;
   phone?: string | null;
   address?: Address | null;
@@ -86,6 +109,15 @@ export type NfseInput = {
   /** Só no modo Teste: "never" devolve a falha do ambiente de teste do governo em vez de simular a nota. */
   simulation?: "allow" | "never";
   taker?: Taker | null;
+  intermediary?: Intermediary | null;
+  /** Número do pedido do cliente (até 60): sai na nota (xPed no Sistema Nacional; "Pedido: X" onde o leiaute não tem o campo). */
+  order_number?: string | null;
+  /** Itens do pedido (até 99, cada um até 60), só com order_number: gItemPed/xItemPed. */
+  order_items?: string[] | null;
+  /** Documento de referência (até 255): contrato, chave ou número de outra nota que subsidia esta (docRef). */
+  document_reference?: string | null;
+  /** Informações complementares da NFS-e (até 2.000 caracteres). */
+  additional_info?: string | null;
   items?: Line[];
   condominium?: NfseCondominium | null;
   property?: NfseProperty | null;
@@ -364,6 +396,11 @@ export type FiscalDocument = {
   next_attempt_at: string | null;
   /** Por que a última tentativa não chegou ao órgão (não respondeu, ou o gateway caiu). */
   last_error: { message: string; at: string | null } | null;
+  /**
+   * Só no detalhe da nota (`documents.get`) e no cancelamento: o que foi preenchido e não foi para a nota naquela forma de
+   * emissão (`field`: o campo do pedido; `label`: o campo em palavras simples; `reason`: o porquê). Vazio quando a nota saiu completa.
+   */
+  fields_not_sent?: FieldNotSent[];
   /**
    * `pdf` e `xml` pedem a chave de API. `pdf_public` e `xml_public` são links assinados que abrem no navegador sem
    * login (valem até `public_expires_at`): são os que se entregam a uma pessoa.
