@@ -344,7 +344,7 @@ export type FiscalDocument = {
   /** Centavos. */
   total: number;
   currency: "BRL";
-  taker: { document: string | null; name: string; email: string | null } | null;
+  taker: { document: string | null; name: string; email: string | null; /** Telefone do cliente da nota, quando informado na emissão. */ phone?: string | null } | null;
   items: DocumentItem[];
   /** Só NF-e 55. */
   nfe?: {
