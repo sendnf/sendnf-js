@@ -66,6 +66,16 @@ export type NfseProperty = {
   units: { fiscal_registration?: string | null; cib?: string | null; address?: PropertyAddress | null }[];
 };
 
+/** Bem móvel alugado: locação de bens móveis (99.04.01), de 1 a 1.000 por nota. */
+export type NfseMovableGood = {
+  /** NCM do bem, 8 dígitos (ex.: 86090000 contêiner). */
+  ncm: string;
+  /** Descrição do bem (até 150 caracteres). */
+  description: string;
+  /** Quantidade desse bem (1 a 999). */
+  quantity: number;
+};
+
 /** Obra: códigos de construção civil. Informe só um entre work_code, cib e address. */
 export type NfseConstruction = {
   fiscal_registration?: string | null;
@@ -121,6 +131,8 @@ export type NfseInput = {
   items?: Line[];
   condominium?: NfseCondominium | null;
   property?: NfseProperty | null;
+  /** Bens alugados: obrigatório na locação de bens móveis (99.04.01, E0963), proibido nos outros códigos. */
+  movable_goods?: NfseMovableGood[] | null;
   construction?: NfseConstruction | null;
   event?: NfseEvent | null;
   /** Código de tributação nacional (cTribNac, 6 dígitos). Sem ele, o padrão da empresa. */
