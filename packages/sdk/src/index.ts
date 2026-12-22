@@ -76,6 +76,19 @@ export type NfseMovableGood = {
   quantity: number;
 };
 
+/** Salão-parceiro (Lei 12.592/2012): a cota de um profissional-parceiro nesta nota, só em 060101 e 060201. */
+export type NfsePartnerShare = {
+  /** CNPJ do profissional-parceiro. */
+  cnpj: string;
+  name: string;
+  /** Cota do profissional, em centavos. */
+  amount: number;
+  /** Documento da parceria (ex.: Contrato de parceria 12/2026). */
+  document_number: string;
+  /** Data do documento, AAAA-MM-DD, até a competência da nota. */
+  document_date: string;
+};
+
 /** Obra: códigos de construção civil. Informe só um entre work_code, cib e address. */
 export type NfseConstruction = {
   fiscal_registration?: string | null;
@@ -133,6 +146,8 @@ export type NfseInput = {
   property?: NfseProperty | null;
   /** Bens alugados: obrigatório na locação de bens móveis (99.04.01, E0963), proibido nos outros códigos. */
   movable_goods?: NfseMovableGood[] | null;
+  /** Salão-parceiro: a cota de cada profissional-parceiro, deduzida da base do ISS. */
+  partner_shares?: NfsePartnerShare[] | null;
   construction?: NfseConstruction | null;
   event?: NfseEvent | null;
   /** Código de tributação nacional (cTribNac, 6 dígitos). Sem ele, o padrão da empresa. */
