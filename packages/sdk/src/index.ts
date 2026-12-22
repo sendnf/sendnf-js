@@ -146,7 +146,7 @@ export type NfseInput = {
   property?: NfseProperty | null;
   /** Bens alugados: obrigatório na locação de bens móveis (99.04.01, E0963), proibido nos outros códigos. */
   movable_goods?: NfseMovableGood[] | null;
-  /** Salão-parceiro: a cota de cada profissional-parceiro, deduzida da base do ISS. */
+  /** Salão-parceiro: a cota de cada profissional-parceiro. Vai nas informações complementares; fora do Simples, também deduz da base do ISS. */
   partner_shares?: NfsePartnerShare[] | null;
   construction?: NfseConstruction | null;
   event?: NfseEvent | null;
