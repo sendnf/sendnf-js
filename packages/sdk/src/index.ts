@@ -296,6 +296,9 @@ export type NfeAbiProperty = {
   registration?: string | null;
 };
 
+export type NfeAbiInstallmentType =
+  | "Sinal" | "Entrada" | "Mensal" | "Bimestral" | "Trimestral" | "Quadrimestral" | "Semestral" | "Anual" | "Isolada" | "Chaves/entrega" | "Saldo residual" | "Associativo";
+
 /**
  * NF-e ABI (modelo 77, alienação de bens imóveis): venda de um imóvel. Códigos de 2 dígitos da Tabela de Códigos da NT
  * 2026.001. Só para contas liberadas; as demais recebem 404.
@@ -314,9 +317,24 @@ export type NfeAbiInput = {
   property: NfeAbiProperty & {
     /** Quanto do imóvel está sendo vendido, em %. Padrão 100. */
     transferred_percent?: number | null;
-    /** Vem de incorporação, loteamento ou desmembramento? Obrigatório na modalidade "01"; true ainda não sai. */
+    /** Vem de incorporação, loteamento ou desmembramento? Obrigatório na modalidade "01"; com true, informe development. */
     from_development?: boolean | null;
   };
+  /**
+   * Venda de incorporação ou loteamento (LC 214/2025, art. 262): a nota sai sem imposto (CST "820", class_trib "820005") e o IBS e
+   * a CBS vão em cada parcela paga (POST /v1/documents/{id}/installments).
+   */
+  development?: {
+    kind: "incorporation" | "subdivision";
+    /** Optou pelo regime especial de alíquota fixa? Com true a nota para. */
+    special_regime: boolean;
+    cnpj?: string | null;
+    /** Na incorporação, o CNO ou o CIB da obra é obrigatório. */
+    cno?: string | null;
+    cib?: string | null;
+    /** Parcelas previstas: obrigatório na incorporação, não vai no loteamento. */
+    installments?: { type: NfeAbiInstallmentType; count: number; description?: string | null }[] | null;
+  } | null;
   /** Valor total da operação em centavos. */
   total: number;
   instrument: { type: string; date: string; other?: string | null };
