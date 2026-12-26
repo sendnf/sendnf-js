@@ -64,6 +64,8 @@ type PropertyAddress = { zip: string; street: string; number: string; complement
 export type NfseProperty = {
   ibge_city_code: string;
   units: { fiscal_registration?: string | null; cib?: string | null; address?: PropertyAddress | null }[];
+  /** Locação (99.03.xx) com mais de um dono: a parte de quem emite (%) e o aluguel total em centavos. */
+  co_ownership?: { percent: number; total_amount: number } | null;
 };
 
 /** Bem móvel alugado: locação de bens móveis (99.04.01), de 1 a 1.000 por nota. */
