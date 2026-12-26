@@ -34,6 +34,12 @@ export type Taker = {
   phone?: string | null;
   /** Inscrição municipal do tomador (só no Brasil, com CPF/CNPJ): de 1 a 15 letras ou números. */
   municipal_registration?: string | null;
+  /** O cliente é órgão público? O ente (União, Estado, DF, Município) ou `none` (não é). Só com CNPJ no Brasil. */
+  government_entity?: "federal" | "state" | "district" | "municipal" | "none" | null;
+  /** Compra presencial e com dispensa de licitação? Só com `government_entity`. */
+  government_in_person_waiver?: boolean | null;
+  /** Quando o órgão público paga: depois do serviço, antes ou na hora. Só com `government_entity`. */
+  government_operation_type?: "supply_then_payment" | "payment_then_supply" | "concurrent" | null;
   address?: Address | null;
 };
 
@@ -227,6 +233,10 @@ export type NfeInput = {
     email?: string | null;
     state_registration?: string | null;
     state_registration_exempt?: boolean | null;
+    /** O destinatário é órgão público? O ente ou `none` (não é). Só com CNPJ. */
+    government_entity?: "federal" | "state" | "district" | "municipal" | "none" | null;
+    /** Compra presencial e com dispensa de licitação? Só com `government_entity`. */
+    government_in_person_waiver?: boolean | null;
     address: { zip: string; street?: string; number?: string; complement?: string; neighborhood?: string; city?: string; uf?: string; ibge_city_code?: string };
   };
   items: NfeItem[];
