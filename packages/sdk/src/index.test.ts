@@ -65,10 +65,11 @@ describe("SendNF client", () => {
       modality: { operation: "01", nature: "01", detail: "02" },
       sellers: [{ document: "12345678000195", name: "Construtora Exemplo", ibs_cbs_contributor: "1" as const }],
       buyers: [{ document: "52998224725", name: "Maria Compradora", email: "maria@example.com" }],
-      property: { type: "1" as const, species: "03", framing: "02", address: { street: "Rua A", ibge_city_code: "3550308", city: "São Paulo", uf: "SP" } },
+      property: { type: "1" as const, species: "03", framing: "02", address: { street: "Rua A", ibge_city_code: "3550308", city: "São Paulo", uf: "SP" }, from_development: false },
+      adjustment_reducer: { initial: 0 },
       total: 50_000_000,
       instrument: { type: "03", date: "2027-03-02" },
-      tax: { cst: "000", class_trib: "000001", base: 50_000_000, ibs_uf: { rate: 0.1, amount: 50_000 }, ibs_mun: { rate: 0, amount: 0 }, cbs: { rate: 0.9, amount: 450_000 } },
+      tax: { cst: "200", class_trib: "200046" },
     };
 
     expect((await sendnf.nfeabi.preview(sale)).ok).toBe(true);

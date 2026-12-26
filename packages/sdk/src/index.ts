@@ -269,19 +269,36 @@ export type NfeAbiAddress = { street: string; number?: string | null; complement
 export type NfeAbiParty = {
   document: string;
   name: string;
-  /** Participação em % (0 a 100): em todos ou em nenhum; a soma dá 100. */
+  /** Participação em % (0 a 100): em todos ou em nenhum; a soma dá a parte do imóvel vendida (padrão 100). */
   share_percent?: number | null;
   address?: NfeAbiAddress | null;
   /** indContrib: "0" não contribuinte, "1" regime regular, "2" Simples Nacional. Nos transmitentes; na arrematação (modalidade "02"), nos adquirentes. */
   ibs_cbs_contributor?: "0" | "1" | "2" | null;
 };
 
-/** Alíquota em % (0,1% = 0.1) e valor do tributo em centavos (a API confere valor = base × alíquota). */
+/** Alíquota em % (0,1% = 0.1) e valor do tributo em centavos: opcionais, e se informados têm de bater com a conta da nota. */
 export type NfeAbiRate = { rate: number; amount: number };
 
+export type NfeAbiProperty = {
+  /** "1" urbano, "2" rural. */
+  type: "1" | "2";
+  species: string;
+  /** "01" residencial novo, "02" residencial usado, "03" lote residencial, "04" não residencial. */
+  framing: string;
+  address: NfeAbiAddress;
+  cib?: string | null;
+  iptu_number?: string | null;
+  incra_number?: string | null;
+  rip_number?: string | null;
+  total_area?: number | null;
+  area_unit?: "m2" | "ha" | null;
+  registry_office?: string | null;
+  registration?: string | null;
+};
+
 /**
- * NF-e ABI (modelo 77, alienação de bens imóveis): venda comum de um imóvel. Códigos de 2 dígitos da Tabela de Códigos
- * da NT 2026.001. Só para contas liberadas; as demais recebem 404.
+ * NF-e ABI (modelo 77, alienação de bens imóveis): venda de um imóvel. Códigos de 2 dígitos da Tabela de Códigos da NT
+ * 2026.001. Só para contas liberadas; as demais recebem 404.
  */
 export type NfeAbiInput = {
   company_id: string;
@@ -292,24 +309,26 @@ export type NfeAbiInput = {
   sellers: NfeAbiParty[];
   /** Com e-mail, o DANFE-ABI (PDF) e o XML autorizado seguem para o adquirente. */
   buyers: (NfeAbiParty & { email?: string | null })[];
-  property: {
-    type: "1" | "2";
-    species: string;
-    framing: string;
-    address: NfeAbiAddress;
-    cib?: string | null;
-    iptu_number?: string | null;
-    incra_number?: string | null;
-    rip_number?: string | null;
-    total_area?: number | null;
-    area_unit?: "m2" | "ha" | null;
-    registry_office?: string | null;
-    registration?: string | null;
+  /** Quem emite: "seller" (padrão); na arrematação, "buyer" (padrão) ou "auctioneer". A empresa tem de estar entre as partes do lado dela. */
+  issuer_role?: "seller" | "buyer" | "auctioneer" | null;
+  property: NfeAbiProperty & {
+    /** Quanto do imóvel está sendo vendido, em %. Padrão 100. */
+    transferred_percent?: number | null;
+    /** Vem de incorporação, loteamento ou desmembramento? Obrigatório na modalidade "01"; true ainda não sai. */
+    from_development?: boolean | null;
   };
   /** Valor total da operação em centavos. */
   total: number;
   instrument: { type: string; date: string; other?: string | null };
-  /** IBS/CBS informado por você: com tributação, base, ibs_uf, ibs_mun e cbs juntos. */
+  /** Redutor de ajuste do imóvel (LC 214/2025, art. 257), em centavos. Obrigatório na venda tributada: { initial: 0 } = não há. */
+  adjustment_reducer?: { initial?: number | null; itbi?: number | null; laudemio?: number | null; contributions?: number | null } | null;
+  /** Redutor social (LC 214/2025, art. 259), em centavos: só residencial novo ou lote residencial, uma vez por imóvel. */
+  social_reducer?: number | null;
+  /** Torna da permuta de imóveis (naturezas "13" e "14"). */
+  exchange?: { amount: number; properties: NfeAbiProperty[] } | null;
+  /** Corretagem contratada por quem vende. Lista vazia = não houve. */
+  brokers?: { document: string; name: string; amount: number }[] | null;
+  /** Classificação do IBS/CBS (venda de imóvel: CST "200", class_trib "200046"). Base e valores são opcionais e têm de bater. */
   tax: { cst: string; class_trib: string; base?: number | null; ibs_uf?: NfeAbiRate | null; ibs_mun?: NfeAbiRate | null; cbs?: NfeAbiRate | null };
   payments?: { method: string; description?: string | null; amount: number }[];
   additional_info?: string | null;
