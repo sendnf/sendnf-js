@@ -237,6 +237,10 @@ export type NfeInput = {
     government_entity?: "federal" | "state" | "district" | "municipal" | "none" | null;
     /** Compra presencial e com dispensa de licitação? Só com `government_entity`. */
     government_in_person_waiver?: boolean | null;
+    /** Quando o órgão público paga: depois da entrega ou já pagou antes dela. Só com `government_entity`. */
+    government_operation_type?: "supply_then_payment" | "supply_already_paid" | null;
+    /** Chaves (44 dígitos) das NF-e do pagamento. Obrigatórias em `supply_already_paid` e só nele. */
+    government_previous_keys?: string[] | null;
     address: { zip: string; street?: string; number?: string; complement?: string; neighborhood?: string; city?: string; uf?: string; ibge_city_code?: string };
   };
   items: NfeItem[];
