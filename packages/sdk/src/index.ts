@@ -168,6 +168,8 @@ export type NfseInput = {
   /** Alíquota do ISS em centésimos de % (200 = 2%). */
   iss_rate?: number | null;
   service_city_code?: string | null;
+  /** CNAE da atividade desta nota (7 dígitos, ex.: "8610101"), quando é uma atividade secundária; sem ele, o do cadastro. Vai no RPS das prefeituras. */
+  cnae?: string | null;
   /** AAAA-MM-DD; padrão: hoje. */
   competence_date?: string | null;
   retentions?: NfseRetentions | null;
