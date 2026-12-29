@@ -31,6 +31,8 @@ export type Taker = {
   name: string;
   /** Se informado, o SendNF envia o PDF e o XML para este e-mail. */
   email?: string | null;
+  /** Outros e-mails do cliente que também recebem o PDF e o XML (até 10). Só `email` vai escrito na nota; sem `email`, o primeiro desta lista toma o lugar dele. */
+  cc_emails?: string[] | null;
   phone?: string | null;
   /** Inscrição municipal do tomador (só no Brasil, com CPF/CNPJ): de 1 a 15 letras ou números. */
   municipal_registration?: string | null;
@@ -233,6 +235,8 @@ export type NfeInput = {
     document: string;
     name: string;
     email?: string | null;
+    /** Outros e-mails do destinatário que também recebem o DANFE e o XML (até 10). Só `email` vai escrito na nota. */
+    cc_emails?: string[] | null;
     state_registration?: string | null;
     state_registration_exempt?: boolean | null;
     /** O destinatário é órgão público? O ente ou `none` (não é). Só com CNPJ. */
@@ -426,7 +430,7 @@ export type FiscalDocument = {
   /** Centavos. */
   total: number;
   currency: "BRL";
-  taker: { document: string | null; name: string; email: string | null; /** Telefone do cliente da nota, quando informado na emissão. */ phone?: string | null } | null;
+  taker: { document: string | null; name: string; email: string | null; /** Outros e-mails que receberam o PDF e o XML, quando houver. */ cc_emails?: string[]; /** Telefone do cliente da nota, quando informado na emissão. */ phone?: string | null } | null;
   items: DocumentItem[];
   /** Só NF-e 55. */
   nfe?: {
@@ -822,7 +826,12 @@ export class SendNF {
     readiness: (id: string) => this.request<Record<string, unknown>>("GET", `/v1/companies/${encodeURIComponent(id)}/readiness`),
     /** Clients (tomadores) of the company's notes, most recent first: by the start of the CPF/CNPJ or part of the name. */
     takers: (id: string, filters: { q?: string; limit?: number } = {}) =>
-      this.request<{ data: { document: string | null; name: string; email: string | null; address: Record<string, string | null> | null; last_used_at: string; notes: number }[] }>("GET", `/v1/companies/${encodeURIComponent(id)}/takers`, undefined, { query: filters }),
+      this.request<{ data: { document: string | null; name: string; email: string | null; /** Todos os e-mails já usados com o cliente, o mais recente primeiro (até 20). */ emails: string[]; /** As cópias da última nota. */ cc_emails: string[]; address: Record<string, string | null> | null; last_used_at: string; notes: number; /** Está no cadastro de clientes da empresa. */ saved: boolean }[] }>("GET", `/v1/companies/${encodeURIComponent(id)}/takers`, undefined, { query: filters }),
+    /** Saves clients before their first note (up to 50): the CNPJ alone is enough, a CPF needs the name. One result per item. */
+    saveTakers: (id: string, input: { takers: { document: string; name?: string | null; email?: string | null; cc_emails?: string[] | null; address?: Record<string, unknown> | null }[] }) =>
+      this.request<{ saved: number; failed: number; results: { index: number; document: string | null; status: "saved" | "error"; name?: string; error?: { code: string; message: string; field: string | null } }[] }>("POST", `/v1/companies/${encodeURIComponent(id)}/takers`, input),
+    /** Removes a client from the company's list. Notes already issued do not change. */
+    deleteTaker: (id: string, document: string) => this.request<void>("DELETE", `/v1/companies/${encodeURIComponent(id)}/takers/${encodeURIComponent(document)}`),
     /** Creates (no id) or completes (with id) a company from the XML of a note it already issued. */
     importInvoice: (input: string | { xml: string } | { xml_base64: string }, id?: string) =>
       this.request<Record<string, unknown> & { created: boolean; applied: string[]; company: Company }>(
