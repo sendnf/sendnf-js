@@ -232,6 +232,8 @@ export type NfeInput = {
   /** Chaves de acesso das notas referenciadas (obrigatório na devolução). */
   references?: string[] | null;
   presence_indicator?: 1 | 2 | 3 | 5 | 9 | null;
+  /** Venda para entrega futura (CFOP 5922/6922): houve pagamento antecipado? Obrigatório nesse CFOP a partir de 01/01/2027. */
+  advance_payment?: boolean | null;
   nature_of_operation?: string | null;
   recipient: {
     document: string;
