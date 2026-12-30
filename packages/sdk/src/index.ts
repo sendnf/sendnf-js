@@ -186,7 +186,7 @@ export type NfceInput = {
   metadata?: Record<string, string> | null;
   resent_from?: string | null;
   customer?: { document: string; name: string } | null;
-  items: (Line & { code?: string | null; ncm: string; cfop?: string; csosn?: string; origin?: number; cest?: string | null; gtin?: string | null; class_trib_code?: string | null })[];
+  items: (Line & { code?: string | null; unit?: string | null; ncm: string; cfop?: string; csosn?: string; origin?: number; cest?: string | null; gtin?: string | null; class_trib_code?: string | null; icms_cst?: string | null; icms_rate?: number | null; icms_base_reduction?: number | null; pis_cst?: string | null; pis_rate?: number | null; cofins_cst?: string | null; cofins_rate?: number | null })[];
   payments?: { method: PaymentMethod; amount: number }[];
 };
 
@@ -207,6 +207,8 @@ export type NfeItem = Line & {
   icms_cst?: string | null;
   icms_rate?: number | null;
   icms_base_reduction?: number | null;
+  /** Simples Nacional, CSOSN 101: percentual do crédito de ICMS do comprador (pCredSN), ex.: 1.36. */
+  icms_credit_rate?: number | null;
   pis_cst?: string | null;
   pis_rate?: number | null;
   cofins_cst?: string | null;
